@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>DEDA CINEMA</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--muted:#a8a8a8;--red:#e50914;--white:#f7f7f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;background:rgba(9,9,9,.96);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #222}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;white-space:nowrap}.logo span{color:var(--red)}
+.header-right{display:flex;align-items:center;gap:12px}
+.search{width:min(38vw,300px);background:#171717;border:1px solid #383838;border-radius:22px;padding:10px 14px;color:white;outline:none}
+.search:focus{border-color:var(--red)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:bold}
+main{padding-bottom:92px}
+.hero{min-height:440px;padding:70px 6% 45px;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(90deg,#090909 0%,rgba(9,9,9,.88) 35%,rgba(9,9,9,.2) 100%),linear-gradient(0deg,#090909 0%,transparent 55%),radial-gradient(ellipse at 75% 35%,#7b2525 0%,#292020 35%,#111 70%)}
+.hero-content{max-width:560px;position:relative;z-index:1}
+.eyebrow{color:#ff646b;font-weight:bold;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,62px);line-height:1.02;margin:14px 0}
+.meta{color:#ddd;font-size:14px;margin:12px 0}.description{color:#d0d0d0;line-height:1.55;max-width:490px;font-size:15px}
+.actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;border-radius:5px;padding:12px 20px;font-weight:bold;font-size:14px;cursor:pointer}
+.btn-primary{background:var(--red);color:white}.btn-secondary{background:#ffffff20;color:white;border:1px solid #ffffff35}
+.btn:active{transform:scale(.98)}
+.section{padding:22px 5% 8px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+h2{font-size:20px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{min-width:0;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid #242424;transition:transform .2s,border-color .2s;cursor:pointer}
+.card:hover{transform:translateY(-4px);border-color:#666}
+.poster{aspect-ratio:2/3;display:flex;align-items:end;position:relative;background:linear-gradient(145deg,#512c36,#10131e);overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.poster:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent);pointer-events:none}
+.poster-title{position:relative;z-index:1;font-size:17px;font-weight:900;padding:12px;text-shadow:0 2px 8px #000}
+.card-info{padding:10px}.card-title{font-size:14px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.empty{display:none;color:var(--muted);padding:20px 0}
+.status{padding:12px 5%;color:#bbb;font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 5% 8px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid #393939;background:#171717;color:#ddd;padding:8px 13px;border-radius:20px;cursor:pointer}.chip.active{background:var(--red);border-color:var(--red);color:white}
+.notice{margin:12px 5%;padding:11px 13px;background:#191919;border:1px solid #333;border-radius:7px;color:#bdbdbd;font-size:12px;line-height:1.45}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(12,12,12,.97);border-top:1px solid #292929;display:grid;grid-template-columns:repeat(4,1fr);padding:9px 5% calc(9px + env(safe-area-inset-bottom));z-index:10}
+.nav-item{border:0;background:none;color:#aaa;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;cursor:pointer;padding:4px}
+.nav-item b{font-size:19px;font-weight:normal}.nav-item.active{color:white}.nav-item.active b{color:var(--red)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:30;overflow:auto;padding:22px}
+.modal.open{display:flex;align-items:flex-start;justify-content:center}
+.modal-box{width:min(760px,100%);background:#171717;border:1px solid #333;border-radius:12px;overflow:hidden;margin:auto;position:relative}
+.modal-backdrop{height:230px;background:linear-gradient(0deg,#171717,transparent),#282020;position:relative}
+.modal-backdrop img{width:100%;height:100%;object-fit:cover;opacity:.72}
+.close{position:absolute;right:12px;top:12px;border:0;border-radius:50%;width:36px;height:36px;background:#111;color:white;font-size:22px;cursor:pointer}
+.modal-content{padding:20px}.modal-content h2{font-size:27px;margin-bottom:8px}.modal-content p{color:#ccc;line-height:1.55}.modal-meta{color:#aaa;font-size:13px}
+.loading{color:#aaa;padding:25px 0}
+@media(min-width:850px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.hero{min-height:520px}}
+@media(max-width:520px){header{padding:0 4%;height:60px}.logo{font-size:19px}.search{width:36vw;padding:9px 11px}.hero{min-height:390px;padding:55px 5% 35px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.section{padding-left:4%;padding-right:4%}.section-head h2{font-size:18px}.chips{padding-left:4%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DEDA <span>CINEMA</span></div>
+  <div class="header-right">
+    <input class="search" id="search" type="search" placeholder="Поиск фильмов..." aria-label="Поиск фильмов">
+    <div class="avatar">D</div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">DEDA CINEMA • ВАШ КИНОВЕЧЕР</div>
+      <h1>ТВОЯ СЛЕДУЮЩАЯ ИСТОРИЯ</h1>
+      <div class="meta">Каталог фильмов · Информация и постеры</div>
+      <p class="description">Открывай новые фильмы, изучай описания, выбирай жанры и собирай свою коллекцию. Твой кинотеатр начинается здесь.</p>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">▶ Открыть каталог</button>
+        <button class="btn btn-secondary" onclick="loadCatalog()">Обновить</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="status" id="status">Подключаем каталог фильмов…</div>
+  <div class="chips" id="genres">
+    <button class="chip active" data-genre="">Все</button>
+    <button class="chip" data-genre="Action">Боевики</button>
+    <button class="chip" data-genre="Adventure">Приключения</button>
+    <button class="chip" data-genre="Comedy">Комедии</button>
+    <button class="chip" data-genre="Crime">Криминал</button>
+    <button class="chip" data-genre="Documentary">Документальные</button>
+    <button class="chip" data-genre="Drama">Драмы</button>
+    <button class="chip" data-genre="Fantasy">Фэнтези</button>
+    <button class="chip" data-genre="Horror">Ужасы</button>
+    <button class="chip" data-genre="Science Fiction">Фантастика</button>
+    <button class="chip" data-genre="Thriller">Триллеры</button>
+  </div>
+
+  <section class="section" id="catalog">
+    <div class="section-head"><h2 id="catalogTitle">Популярные фильмы</h2><span class="hint" id="count"></span></div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty">Ничего не найдено. Попробуй другое название.</div>
+    <div class="loading" id="loading">Загружаем фильмы…</div>
+  </section>
+  <div class="notice">Каталог показывает информацию и постеры из внешних источников. Это не видеотрансляция: для просмотра фильмов внутри DEDA CINEMA потребуется подключить лицензированный видеосервис или собственные видео с правами на показ. Данные и изображения принадлежат соответствующим правообладателям; источник метаданных — StreamX API и его upstream-источники.</div>
+</main>
+<footer>
+  <button class="nav-item active" onclick="navHome(this)"><b>⌂</b>Главная</button>
+  <button class="nav-item" onclick="showMessage('Фильтрация по жанрам доступна над каталогом.')"><b>▤</b>Жанры</button>
+  <button class="nav-item" onclick="showMessage('Избранное добавим следующим этапом.')"><b>♡</b>Избранное</button>
+  <button class="nav-item" onclick="showMessage('Профиль подключим через Telegram Mini Apps.')"><b>◉</b>Профиль</button>
+</footer>
+
+<div class="modal" id="movieModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-backdrop" id="modalBackdrop"><button class="close" onclick="closeModal()">×</button></div>
+    <div class="modal-content" id="modalContent"><div class="loading">Загружаем информацию…</div></div>
+  </div>
+</div>
+
+<script>
+const API='https://api.streamx.qzz.io';
+const cards=document.getElementById('cards');
+const statusLine=document.getElementById('status');
+const loading=document.getElementById('loading');
+const searchInput=document.getElementById('search');
+let allMovies=[];
+let currentGenre='';
+let searchTimer=null;
+
+function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function posterUrl(movie){
+  if(movie.poster && /^https?:\/\//i.test(movie.poster)) return movie.poster;
+  if(movie.id) return `${API}/img/poster/medium/${encodeURIComponent(movie.id)}/img`;
+  return '';
+}
+function movieYear(movie){return movie.releaseInfo || movie.year || 'Год не указан';}
+function renderMovies(list){
+  cards.innerHTML='';
+  document.getElementById('count').textContent=list.length?`${list.length} фильмов`:'';
+  document.getElementById('empty').style.display=list.length?'none':'block';
+  list.forEach(movie=>{
+    const title=movie.name || movie.title || 'Без названия';
+    const poster=posterUrl(movie);
+    const card=document.createElement('article');
+    card.className='card';
+    card.innerHTML=`<div class="poster">${poster?`<img loading="lazy" src="${safeText(poster)}" alt="${safeText(title)}" onerror="this.remove()">`:''}<div class="poster-title">${safeText(title)}</div></div><div class="card-info"><div class="card-title">${safeText(title)}</div><div class="card-meta">${safeText(movieYear(movie))}${movie.imdbRating?` · IMDb ${safeText(movie.imdbRating)}`:''}</div></div>`;
+    card.addEventListener('click',()=>openMovie(movie));
+    cards.appendChild(card);
+  });
+}
+async function requestJson(url){
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+async function loadCatalog(genre=currentGenre){
+  currentGenre=genre;
+  loading.style.display='block';
+  statusLine.textContent='Загружаем каталог…';
+  document.getElementById('catalogTitle').textContent=genre?`Жанр: ${genreName(genre)}`:'Популярные фильмы';
+  try{
+    let url=`${API}/catalog/movie/top?skip=0`;
+    if(genre) url+=`&genre=${encodeURIComponent(genre)}`;
+    let data=await requestJson(url);
+    if(!data.metas || !data.metas.length) data=await requestJson(`${API}/trending/movie?limit=30`);
+    allMovies=data.metas||[];
+    renderMovies(allMovies);
+    statusLine.textContent=allMovies.length?'Каталог загружен · данные предоставлены StreamX API':'Каталог пока не вернул фильмы.';
+  }catch(error){
+    allMovies=[];
+    renderMovies([]);
+    statusLine.textContent='Не удалось подключить каталог. Проверь интернет или попробуй обновить страницу.';
+    console.error('DEDA CINEMA catalog:',error);
+  }finally{loading.style.display='none';}
+}
+function genreName(value){
+  return ({Action:'Боевики',Adventure:'Приключения',Comedy:'Комедии',Crime:'Криминал',Documentary:'Документальные',Drama:'Драмы',Fantasy:'Фэнтези',Horror:'Ужасы','Science Fiction':'Фантастика',Thriller:'Триллеры'})[value]||value;
+}
+document.getElementById('genres').addEventListener('click',event=>{
+  const button=event.target.closest('.chip');
+  if(!button)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+  button.classList.add('active');
+  loadCatalog(button.dataset.genre||'');
+});
+searchInput.addEventListener('input',()=>{
+  clearTimeout(searchTimer);
+  const query=searchInput.value.trim();
+  if(!query){renderMovies(allMovies);statusLine.textContent='Каталог загружен';return;}
+  searchTimer=setTimeout(async()=>{
+    loading.style.display='block';
+    try{
+      const data=await requestJson(`${API}/search?q=${encodeURIComponent(query)}&type=movie`);
+      renderMovies(data.metas||[]);
+      statusLine.textContent='Результаты поиска';
+    }catch(error){
+      const q=query.toLocaleLowerCase('ru');
+      renderMovies(allMovies.filter(m=>(m.name||m.title||'').toLocaleLowerCase('ru').includes(q)));
+      statusLine.textContent='Поиск по загруженному каталогу';
+    }finally{loading.style.display='none';}
+  },450);
+});
+async function openMovie(movie){
+  const modal=document.getElementById('movieModal');
+  const content=document.getElementById('modalContent');
+  const backdrop=document.getElementById('modalBackdrop');
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  const title=movie.name||movie.title||'Фильм';
+  const poster=posterUrl(movie);
+  backdrop.innerHTML=`${poster?`<img src="${safeText(poster)}" alt="">`:''}<button class="close" onclick="closeModal()">×</button>`;
+  content.innerHTML=`<div class="loading">Загружаем подробную информацию…</div>`;
+  try{
+    const data=await requestJson(`${API}/meta/movie/${encodeURIComponent(movie.id)}`);
+    const m=data.meta||{};
+    const name=m.name||title;
+    const description=m.description||m.plot||m.overview||'Описание для этого фильма пока недоступно.';
+    const genres=Array.isArray(m.genres)?m.genres.join(', '):'';
+    const cast=Array.isArray(m.cast)?m.cast.slice(0,6).map(x=>x.name||x).join(', '):'';
+    content.innerHTML=`<h2>${safeText(name)}</h2><div class="modal-meta">${safeText(m.releaseInfo||m.year||movieYear(movie))}${m.runtime?` · ${safeText(m.runtime)} мин`:''}${m.imdbRating?` · IMDb ${safeText(m.imdbRating)}`:''}</div><p>${safeText(description)}</p>${genres?`<p><b>Жанры:</b> ${safeText(genres)}</p>`:''}${m.director?`<p><b>Режиссёр:</b> ${safeText(m.director)}</p>`:''}${cast?`<p><b>В ролях:</b> ${safeText(cast)}</p>`:''}<p class="modal-meta">Информация о фильме. Кнопка воспроизведения появится после подключения легального видеопоставщика.</p>`;
+  }catch(error){
+    content.innerHTML=`<h2>${safeText(title)}</h2><div class="modal-meta">${safeText(movieYear(movie))}</div><p>${safeText(movie.description||'Подробное описание временно недоступно.')}</p><p class="modal-meta">Не удалось загрузить расширенную информацию.</p>`;
+  }
+}
+function closeModal(){document.getElementById('movieModal').classList.remove('open');document.body.style.overflow='';}
+function showMessage(message){alert(message)}
+function navHome(button){
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  button.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
+loadCatalog();
+</script>
+</body>
+</html>
