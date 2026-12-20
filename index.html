@@ -20,11 +20,29 @@ const API='https://api.streamx.qzz.io';
 let movies=[],genre='',favorites=JSON.parse(localStorage.getItem('deda_favorites')||'[]'),favoritesMode=false,searchTimer=0,requestNo=0;
 const $=id=>document.getElementById(id);
 function titleOf(m){return m.name||m.title||m.original_title||'Без названия'}
-function posterOf(m){
+function posterCandidates(m){
+ const id=m.imdb_id||m.id||m.behaviorHints?.defaultVideoId||'';
  let p=m.poster||m.posterUrl||m.poster_url||m.images?.poster?.url||m.images?.poster?.medium;
  if(p&&typeof p==='object')p=p.url||p.src||p.medium||p.large;
- if(typeof p==='string'&&p.trim())return p.startsWith('//')?'https:'+p:p;
- return m.id?`${API}/img/poster/medium/${encodeURIComponent(m.id)}/img`:'';
+ const list=[];
+ if(typeof p==='string'&&p.trim())list.push(p.startsWith('//')?'https:'+p:p);
+ if(id){
+  list.push(`${API}/img/poster/medium/${encodeURIComponent(id)}/img`);
+  list.push(`${API}/img/poster/large/${encodeURIComponent(id)}/img`);
+ }
+ return [...new Set(list)];
+}
+function putPoster(box,m){
+ const candidates=posterCandidates(m);
+ if(!candidates.length){box.textContent='Постер не найден';return}
+ const img=document.createElement('img');img.alt=titleOf(m);img.loading='lazy';
+ let index=0;
+ img.onerror=()=>{
+  index++;
+  if(index<candidates.length){img.src=candidates[index];return}
+  img.remove();box.textContent='Постер недоступен';
+ };
+ img.src=candidates[index];box.appendChild(img);
 }
 async function api(path){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -60,19 +78,17 @@ function render(){
  if(!arr.length){$('movies').innerHTML='<div class="empty">Фильмы не найдены.</div>';return}
  arr.forEach(m=>{
   const card=document.createElement('article');card.className='movie';
-  const box=document.createElement('div');box.className='poster';const src=posterOf(m);
-  if(src){const img=document.createElement('img');img.loading='lazy';img.alt=titleOf(m);img.src=src;img.onerror=()=>{img.onerror=null;box.innerHTML='<div>Постер недоступен</div>'};box.appendChild(img)}else box.textContent='Постер не найден';
+  const box=document.createElement('div');box.className='poster';putPoster(box,m);
   const h=document.createElement('h3');h.textContent=titleOf(m);const sm=document.createElement('small');sm.textContent=m.releaseInfo||m.year||'Фильм';
   card.append(box,h,sm);card.onclick=()=>details(m);$('movies').appendChild(card)
  })
 }
 async function details(m){
  $('modalBody').innerHTML='';const wrap=document.createElement('div');wrap.className='modal-content';
- const pbox=document.createElement('div');pbox.className='modal-poster';let src=posterOf(m);
- if(src){const im=document.createElement('img');im.src=src;im.onerror=()=>pbox.textContent='Постер недоступен';pbox.appendChild(im)}
+ const pbox=document.createElement('div');pbox.className='modal-poster';putPoster(pbox,m);
  const info=document.createElement('div'),h=document.createElement('h2'),desc=document.createElement('p'),fav=document.createElement('button'),where=document.createElement('p'),links=document.createElement('div');
  h.textContent=titleOf(m);desc.textContent=m.description||m.overview||'Описание не указано.';
- const id=String(m.id||'');fav.className='btn';fav.textContent=favorites.includes(id)?'Убрать из избранного':'В избранное';
+ const id=String(m.imdb_id||m.id||'');fav.className='btn';fav.textContent=favorites.includes(id)?'Убрать из избранного':'В избранное';
  fav.onclick=()=>{favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('deda_favorites',JSON.stringify(favorites));fav.textContent=favorites.includes(id)?'Убрать из избранного':'В избранное';if(favoritesMode)render()};
  where.textContent='Проверяем легальные сервисы...';info.append(h,desc,fav,where,links);wrap.append(pbox,info);$('modalBody').appendChild(wrap);$('modal').classList.add('show');
  if(id){try{const d=await api(`/streaming/movie/${encodeURIComponent(id)}?country=RU`);const arr=Array.isArray(d.providers)?d.providers:[];where.textContent=arr.length?'Где доступен фильм:':'Доступные сервисы не найдены в ответе API.';
